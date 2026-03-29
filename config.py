@@ -3,7 +3,7 @@
 # MobSF Configuration
 MOBSF_HOST = "127.0.0.1"
 MOBSF_PORT = 8000
-MOBSF_API_KEY = "5ff057dc7fb65d67b60c128ac10e205444370a382a2ebd9a2916cdbf3e02ae8d"
+MOBSF_API_KEY = "MOBSF_API_KEY"
 
 # Flask Configuration
 FLASK_HOST = "0.0.0.0"
