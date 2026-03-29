@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APKShield - Detection Details</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .page-header {
+            text-align: center;
+            color: white;
+            padding: 60px 20px 40px;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+
+        .detection-section {
+            margin: 30px 0;
+        }
+
+        .detection-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .detection-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .detection-card h3 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .detection-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+
+        .detection-card p {
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .risk-high {
+            background: #ffebee;
+            color: var(--danger-color);
+        }
+
+        .risk-medium {
+            background: #fff3e0;
+            color: var(--warning-color);
+        }
+
+        .risk-low {
+            background: #e3f2fd;
+            color: var(--primary-color);
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .tech-item {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .tech-item h4 {
+            color: var(--primary-color);
+            margin: 15px 0 10px;
+            font-size: 1.2rem;
+        }
+
+        .tech-icon {
+            font-size: 3rem;
+        }
+
+        ul.feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        ul.feature-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            color: var(--text-dark);
+        }
+
+        ul.feature-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success-color);
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🛡️</span>
+                APKShield
+            </a>
+            <div class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="/" class="nav-link">Dashboard</a></li>
+                <li><a href="/details" class="nav-link active">Details</a></li>
+                <li><a href="/about" class="nav-link">About Us</a></li>
+                <li><a href="/login" class="nav-btn">Login/Signup</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>🔍 Detection Details</h1>
+        <p>Understanding Our APK Security Analysis</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Detection Methods -->
+        <div class="card">
+            <h2 style="color: var(--primary-color); margin-bottom: 30px; text-align: center;">Detection Methods</h2>
+            
+            <div class="detection-section">
+                <div class="detection-card">
+                    <h3><span class="detection-icon">📦</span> Repackaging Detection</h3>
+                    <p>Identifies APKs that have been unpacked, modified, and repackaged. We analyze code signatures, certificate chains, and detect the use of common packing/obfuscation tools.</p>
+                    <span class="risk-badge risk-high">High Risk: +25 points</span>
+                </div>
+
+                <div class="detection-card">
+                    <h3><span class="detection-icon">🔐</span> Permission Analysis</h3>
+                    <p>Examines both the quantity and type of permissions requested. Apps with excessive dangerous permissions (>10) or multiple high-risk permissions (SMS, Contacts, Location) are flagged.</p>
+                    <span class="risk-badge risk-high">Excessive: +30 points</span>
+                    <span class="risk-badge risk-medium">High-Risk: +20 points</span>
+                </div>
+
+                <div class="detection-card">
+                    <h3><span class="detection-icon">🏷️</span> Package Name Analysis</h3>
+                    <p>Scans package names for suspicious keywords like 'mod', 'hack', 'crack', 'free', 'premium'. Also checks for brand impersonation by comparing app names with package identifiers.</p>
+                    <span class="risk-badge risk-medium">Suspicious Keywords: +25 points</span>
+                    <span class="risk-badge risk-high">Brand Impersonation: +35 points</span>
+                </div>
+
+                <div class="detection-card">
+                    <h3><span class="detection-icon">📜</span> Certificate Verification</h3>
+                    <p>Validates digital certificates and signatures. Flags apps with missing certificates, self-signed debug certificates, or certificates from unknown sources.</p>
+                    <span class="risk-badge risk-high">No Certificate: +30 points</span>
+                    <span class="risk-badge risk-medium">Debug Certificate: +20 points</span>
+                </div>
+
+                <div class="detection-card">
+                    <h3><span class="detection-icon">🌐</span> Network Security</h3>
+                    <p>Checks network security configuration. Apps that allow unencrypted (cleartext) traffic or have weak SSL/TLS settings are considered risky.</p>
+                    <span class="risk-badge risk-low">Clear Text Traffic: +15 points</span>
+                </div>
+
+                <div class="detection-card">
+                    <h3><span class="detection-icon">💻</span> Code Pattern Analysis</h3>
+                    <p>Detects malicious code patterns including dynamic code loading (DexClassLoader), reflection abuse, native code execution, and obfuscated strings.</p>
+                    <span class="risk-badge risk-medium">Dynamic Loading: +20 points</span>
+                    <span class="risk-badge risk-low">Obfuscation: +15 points</span>
+                </div>
+
+                <div class="detection-card">
+                    <h3><span class="detection-icon">⚙️</span> Binary Analysis</h3>
+                    <p>Scans compiled code and native libraries for security vulnerabilities including buffer overflows, format string bugs, and insecure API usage.</p>
+                    <span class="risk-badge risk-high">High Severity Issues: +25 points</span>
+                </div>
+
+                <div class="detection-card">
+                    <h3><span class="detection-icon">🦠</span> Malware Detection</h3>
+                    <p>Uses signature-based and heuristic analysis to identify known malware families, trojans, adware, and potentially unwanted programs (PUPs).</p>
+                    <span class="risk-badge risk-high">Malware Detected: +50 points</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Scoring System -->
+        <div class="card">
+            <h2 style="color: var(--primary-color); margin-bottom: 30px; text-align: center;">Risk Scoring System</h2>
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">0-19</div>
+                    <div class="metric-label">SAFE</div>
+                </div>
+                <div class="metric-card" style="background: linear-gradient(135deg, #2196f3, #03a9f4);">
+                    <div class="metric-value">20-39</div>
+                    <div class="metric-label">POTENTIALLY RISKY</div>
+                </div>
+                <div class="metric-card" style="background: linear-gradient(135deg, #ff9800, #f57c00);">
+                    <div class="metric-value">40-69</div>
+                    <div class="metric-label">SUSPICIOUS</div>
+                </div>
+                <div class="metric-card" style="background: linear-gradient(135deg, #f44336, #d32f2f);">
+                    <div class="metric-value">70-100</div>
+                    <div class="metric-label">FAKE/MALICIOUS</div>
+                </div>
+            </div>
+
+            <p style="color: var(--text-light); text-align: center; margin-top: 20px; line-height: 1.8;">
+                Our risk scoring system combines multiple indicators to provide an accurate assessment of an APK's 
+                security. Each detection method contributes points to the overall risk score, with more severe 
+                threats weighted higher.
+            </p>
+        </div>
+
+        <!-- Technology Stack -->
+        <div class="card">
+            <h2 style="color: var(--primary-color); margin-bottom: 30px; text-align: center;">Technology Stack</h2>
+            
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <div class="tech-icon">🔧</div>
+                    <h4>MobSF</h4>
+                    <p>Mobile Security Framework for static and dynamic analysis</p>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon">🐍</div>
+                    <h4>Python/Flask</h4>
+                    <p>Backend server and API integration</p>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon">🌐</div>
+                    <h4>Modern Web</h4>
+                    <p>HTML5, CSS3, JavaScript</p>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon">🐳</div>
+                    <h4>Docker</h4>
+                    <p>Containerized deployment</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="card">
+            <h2 style="color: var(--primary-color); margin-bottom: 30px; text-align: center;">Key Features</h2>
+            
+            <ul class="feature-list">
+                <li>Comprehensive static analysis of APK files</li>
+                <li>Real-time malware and threat detection</li>
+                <li>Permission audit and risk assessment</li>
+                <li>Certificate and signature verification</li>
+                <li>Code obfuscation and packing detection</li>
+                <li>Network security analysis</li>
+                <li>Detailed security reports with recommendations</li>
+                <li>Fast scanning with results in minutes</li>
+                <li>Support for APKs up to 100MB</li>
+                <li>REST API for integration</li>
+            </ul>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="card" style="text-align: center; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white;">
+            <h2 style="margin-bottom: 20px; color: white;">Ready to Scan Your APK?</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 30px;">Get comprehensive security analysis in minutes</p>
+            <a href="/" class="btn" style="background: white; color: var(--primary-color);">Start Scanning</a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="/privacy" class="footer-link">Privacy Policy</a>
+                <a href="/terms" class="footer-link">Terms of Service</a>
+                <a href="/contact" class="footer-link">Contact</a>
+                <a href="/api-docs" class="footer-link">API Docs</a>
+            </div>
+            <p>&copy; 2026 APKShield | Cybersecurity Research Project | Powered by MobSF</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}My Scans{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Page header -->
+  <div class="page-hero">
+    <h1>📋 My Scans</h1>
+    <p>{{ scans|length }} scan{{ 's' if scans|length != 1 else '' }} in your history</p>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar" style="margin-bottom:20px;">
+    <a href="{{ url_for('index') }}" class="btn btn-primary">+ New Scan</a>
+    <select class="filter-select" onchange="filterScans(this.value)">
+      <option value="all">All verdicts</option>
+      <option value="SAFE">Safe only</option>
+      <option value="SUSPICIOUS">Suspicious only</option>
+      <option value="MALICIOUS">Malicious only</option>
+    </select>
+  </div>
+
+  {% if scans %}
+  <div class="table-wrap" style="margin-bottom:60px;">
+    <table id="scansTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>FILENAME</th>
+          <th>APP NAME</th>
+          <th>PACKAGE</th>
+          <th>VERDICT</th>
+          <th>RISK SCORE</th>
+          <th>MOBSF SCORE</th>
+          <th>DATE</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in scans %}
+        {% set v = scan.model_verdict or scan.verdict or '' %}
+        <tr data-verdict="{{ v }}">
+          <td class="mono" style="color:var(--muted);font-size:0.78rem;">#{{ scan.id }}</td>
+          <td class="mono" style="font-size:0.82rem;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ scan.filename }}</td>
+          <td>{{ scan.app_name or '—' }}</td>
+          <td class="mono" style="font-size:0.78rem;color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ scan.package_name or '—' }}</td>
+          <td>
+            {% if 'MALICIOUS' in v or 'FAKE' in v %}
+              <span class="badge badge-danger">{{ v }}</span>
+            {% elif 'SUSPICIOUS' in v %}
+              <span class="badge badge-warning">{{ v }}</span>
+            {% elif 'RISKY' in v %}
+              <span class="badge badge-caution">{{ v }}</span>
+            {% else %}
+              <span class="badge badge-success">{{ v or 'SAFE' }}</span>
+            {% endif %}
+          </td>
+          <td class="mono" style="font-weight:600;">{{ scan.model_risk_score or scan.risk_score or '—' }}</td>
+          <td class="mono">
+            {% if scan.mobsf_available and scan.mobsf_score is not none %}
+              {{ scan.mobsf_score }}/100
+            {% else %}
+              <span style="color:var(--muted);font-size:0.78rem;">N/A</span>
+            {% endif %}
+          </td>
+          <td style="color:var(--muted);font-size:0.82rem;white-space:nowrap;">{{ scan.scan_date.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <a href="{{ url_for('scan_details', scan_id=scan.id) }}" class="btn btn-outline btn-sm">Details</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <div class="empty-state" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:80px;">
+    <div class="empty-icon">🔍</div>
+    <p>You haven't scanned any APKs yet.<br/>
+    <a href="{{ url_for('index') }}">Upload your first APK →</a></p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterScans(verdict) {
+  const rows = document.querySelectorAll('#scansTable tbody tr');
+  rows.forEach(row => {
+    const v = row.dataset.verdict || '';
+    if (verdict === 'all') {
+      row.style.display = '';
+    } else if (verdict === 'MALICIOUS') {
+      row.style.display = (v.includes('MALICIOUS') || v.includes('FAKE')) ? '' : 'none';
+    } else {
+      row.style.display = v.includes(verdict) ? '' : 'none';
+    }
+  });
+}
+</script>
+{% endblock %}

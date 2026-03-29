@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Admin — {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="admin-header">⚙ ADMIN PANEL — RESTRICTED ACCESS</div>
+
+<div class="container" style="padding-top:48px;padding-bottom:80px;">
+
+  <a href="{{ url_for('admin_users') }}" class="back-link">← Back to Users</a>
+
+  <div style="display:flex;align-items:center;gap:20px;margin-bottom:32px;flex-wrap:wrap;">
+    <div class="dash-avatar" style="width:60px;height:60px;font-size:1.4rem;{% if user.is_admin %}background:linear-gradient(135deg,#ff3d5a,#ff7043){% endif %}">
+      {{ user.username[0].upper() }}
+    </div>
+    <div>
+      <h1 style="font-family:var(--mono);font-size:1.6rem;margin-bottom:4px;">{{ user.username }}</h1>
+      <p style="color:var(--muted);">{{ user.email }} &nbsp;·&nbsp;
+        {% if user.is_admin %}<span style="color:var(--accent);">Admin</span>{% else %}User{% endif %}
+        &nbsp;·&nbsp; Joined {{ user.created_at.strftime('%B %Y') }}
+      </p>
+    </div>
+    {% if not user.is_admin %}
+    <div style="margin-left:auto;">
+      <form id="del-user" method="POST" action="{{ url_for('admin_delete_user', user_id=user.id) }}">
+        <button type="button" class="btn btn-danger" onclick="confirmDelete('del-user')">Delete User</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Scans -->
+  <div class="recent-title" style="margin-bottom:16px;">SCAN HISTORY — {{ scans|length }} scans</div>
+
+  {% if scans %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>FILENAME</th>
+          <th>APP NAME</th>
+          <th>VERDICT</th>
+          <th>RISK</th>
+          <th>DATE</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in scans %}
+        <tr>
+          <td class="mono" style="color:var(--muted);font-size:0.78rem;">#{{ scan.id }}</td>
+          <td class="mono" style="font-size:0.82rem;">{{ scan.filename }}</td>
+          <td>{{ scan.app_name or '—' }}</td>
+          <td>
+            {% set vc = scan.verdict or '' %}
+            {% if 'MALICIOUS' in vc or 'FAKE' in vc %}
+              <span class="badge badge-danger">{{ scan.verdict }}</span>
+            {% elif 'SUSPICIOUS' in vc %}
+              <span class="badge badge-warning">{{ scan.verdict }}</span>
+            {% elif 'RISKY' in vc %}
+              <span class="badge badge-caution">{{ scan.verdict }}</span>
+            {% else %}
+              <span class="badge badge-success">{{ scan.verdict or 'SAFE' }}</span>
+            {% endif %}
+          </td>
+          <td class="mono">{{ scan.risk_score }}</td>
+          <td style="color:var(--muted);font-size:0.82rem;">{{ scan.scan_date.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><a href="{{ url_for('scan_details', scan_id=scan.id) }}" class="btn btn-outline btn-sm">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);">
+    <div class="empty-icon">📋</div>
+    <p>This user hasn't run any scans yet.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

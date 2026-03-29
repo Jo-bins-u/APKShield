@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <div class="logo-hex" style="width:28px;height:28px;font-size:12px;">🛡</div>
+      APKSHIELD
+    </div>
+
+    <h2>Create account</h2>
+    <p class="auth-subtitle">Free. No credit card required.</p>
+
+    <form method="POST" action="{{ url_for('signup') }}">
+      <div class="form-group">
+        <label class="form-label">USERNAME</label>
+        <input
+          type="text"
+          name="username"
+          class="form-control"
+          placeholder="yourhandle"
+          required
+          autofocus
+          value="{{ request.form.get('username', '') }}"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">EMAIL ADDRESS</label>
+        <input
+          type="email"
+          name="email"
+          class="form-control"
+          placeholder="you@example.com"
+          required
+          value="{{ request.form.get('email', '') }}"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">PASSWORD</label>
+        <input
+          type="password"
+          name="password"
+          class="form-control"
+          placeholder="Min. 6 characters"
+          required
+          minlength="6"
+        />
+      </div>
+
+      <button type="submit" class="auth-submit">CREATE ACCOUNT →</button>
+    </form>
+
+    <div class="auth-switch">
+      Already have an account?
+      <a href="{{ url_for('login') }}">Sign in →</a>
+    </div>
+
+    <div class="auth-divider">or</div>
+
+    <div style="text-align:center;">
+      <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">← Back to Home</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

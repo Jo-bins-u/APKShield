@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  mobsf:
+    image: opensecurity/mobile-security-framework-mobsf:latest
+    container_name: mobsf
+    ports:
+      - "8000:8000"
+    volumes:
+      - mobsf-data:/home/mobsf/.MobSF
+    environment:
+      - MOBSF_API_ONLY=0
+    restart: unless-stopped
+    networks:
+      - apk-scanner-network
+
+  flask-app:
+    build: .
+    container_name: fake-apk-detector
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./uploads:/app/uploads
+    environment:
+      - MOBSF_URL=http://mobsf:8000/api/v1
+      - FLASK_ENV=development
+    depends_on:
+      - mobsf
+    restart: unless-stopped
+    networks:
+      - apk-scanner-network
+
+volumes:
+  mobsf-data:
+
+networks:
+  apk-scanner-network:
+    driver: bridge

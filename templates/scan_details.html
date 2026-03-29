@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Scan #{{ scan.id }}{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Back link -->
+  <div class="scan-details-header">
+    <a href="{{ url_for('my_scans') }}" class="back-link">← Back to My Scans</a>
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+      <div>
+        <h1 style="font-family:var(--mono);font-size:1.6rem;margin-bottom:6px;">
+          {{ scan.app_name or scan.filename }}
+        </h1>
+        <p class="mono" style="color:var(--muted);font-size:0.85rem;">{{ scan.package_name or 'Unknown package' }}</p>
+      </div>
+
+      <!-- Verdict badge + score -->
+      <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+        {% set vc = scan.verdict or '' %}
+        {% if 'MALICIOUS' in vc or 'FAKE' in vc %}
+          {% set ring_color = 'var(--danger)' %}
+          {% set card_class = 'verdict-danger' %}
+        {% elif 'SUSPICIOUS' in vc %}
+          {% set ring_color = 'var(--warning)' %}
+          {% set card_class = 'verdict-warning' %}
+        {% elif 'RISKY' in vc %}
+          {% set ring_color = '#ff7043' %}
+          {% set card_class = 'verdict-caution' %}
+        {% else %}
+          {% set ring_color = 'var(--success)' %}
+          {% set card_class = 'verdict-safe' %}
+        {% endif %}
+
+        <div class="score-ring" style="--ring-color:{{ ring_color }};width:90px;height:90px;">
+          <span class="score-num" style="font-size:1.8rem;">{{ scan.risk_score }}</span>
+          <span class="score-lbl">RISK</span>
+        </div>
+
+        <div>
+          <div style="font-family:var(--mono);font-size:0.68rem;letter-spacing:2px;color:var(--muted);margin-bottom:6px;">VERDICT</div>
+          <span class="badge {% if 'MALICIOUS' in vc or 'FAKE' in vc %}badge-danger{% elif 'SUSPICIOUS' in vc %}badge-warning{% elif 'RISKY' in vc %}badge-caution{% else %}badge-success{% endif %}" style="font-size:0.8rem;padding:5px 14px;">
+            {{ scan.verdict or 'SAFE' }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info grid -->
+  <div class="result-grid" style="margin-bottom:32px;">
+    <div class="result-info-card">
+      <span class="info-label">FILENAME</span>
+      <span class="info-value mono" style="font-size:0.88rem;">{{ scan.filename }}</span>
+    </div>
+    <div class="result-info-card">
+      <span class="info-label">APP NAME</span>
+      <span class="info-value">{{ scan.app_name or '—' }}</span>
+    </div>
+    <div class="result-info-card">
+      <span class="info-label">PACKAGE</span>
+      <span class="info-value mono" style="font-size:0.85rem;">{{ scan.package_name or '—' }}</span>
+    </div>
+    <div class="result-info-card">
+      <span class="info-label">MOBSF SCORE</span>
+      <span class="info-value">{{ scan.mobsf_score }}<small style="color:var(--muted)">/100</small></span>
+    </div>
+    <div class="result-info-card">
+      <span class="info-label">RISK SCORE</span>
+      <span class="info-value" style="color:{{ ring_color }}">{{ scan.risk_score }}/100</span>
+    </div>
+    <div class="result-info-card">
+      <span class="info-label">SCANNED ON</span>
+      <span class="info-value">{{ scan.scan_date.strftime('%B %d, %Y at %H:%M') }}</span>
+    </div>
+    {% if scan.scan_hash %}
+    <div class="result-info-card">
+      <span class="info-label">SCAN HASH</span>
+      <span class="info-value mono" style="font-size:0.78rem;word-break:break-all;">{{ scan.scan_hash }}</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab-findings" onclick="switchTab('tab-findings')">Security Findings</button>
+    <button class="tab-btn" data-tab="tab-rec" onclick="switchTab('tab-rec')">Recommendation</button>
+  </div>
+
+  <!-- Findings tab -->
+  <div class="tab-panel active" id="tab-findings" style="margin-bottom:60px;">
+    {% set findings = scan.get_findings() %}
+    {% if findings %}
+    <div class="findings-block">
+      <span class="section-label">🔎 SECURITY FINDINGS</span>
+      <div class="findings-list">
+        {% for f in findings %}
+        <div class="finding-row">{{ f }}</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);">
+      <div class="empty-icon">✅</div>
+      <p>No specific findings recorded for this scan.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Recommendation tab -->
+  <div class="tab-panel" id="tab-rec" style="margin-bottom:60px;">
+    <div class="card">
+      <div class="card-body">
+        <span class="section-label">RECOMMENDATION</span>
+        {% if 'MALICIOUS' in vc or 'FAKE' in vc %}
+        <p style="color:var(--danger);font-size:1.05rem;margin-top:8px;">🚨 <strong>Do not install this APK.</strong> Strong indicators of malware, repackaging, or tampering have been detected. Delete the file immediately.</p>
+        {% elif 'SUSPICIOUS' in vc %}
+        <p style="color:var(--warning);font-size:1.05rem;margin-top:8px;">⚠️ <strong>Exercise caution.</strong> Multiple suspicious behaviors were identified. Do not install unless you can verify the source and understand the risks.</p>
+        {% elif 'RISKY' in vc %}
+        <p style="color:#ff7043;font-size:1.05rem;margin-top:8px;">🔶 <strong>Minor risks detected.</strong> Review the requested permissions carefully before deciding to install this APK.</p>
+        {% else %}
+        <p style="color:var(--success);font-size:1.05rem;margin-top:8px;">✅ <strong>Appears clean.</strong> No significant threats found based on static analysis. This does not guarantee safety — use good judgment about APK sources.</p>
+        {% endif %}
+
+        <div class="divider"></div>
+
+        <p style="color:var(--muted);font-size:0.87rem;line-height:1.7;">
+          <strong style="color:var(--text2)">Risk Scale:</strong>
+          0–19 = Safe &nbsp;·&nbsp;
+          20–39 = Potentially Risky &nbsp;·&nbsp;
+          40–69 = Suspicious &nbsp;·&nbsp;
+          70–100 = Malicious/Fake
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div style="display:flex;gap:12px;flex-wrap:wrap;padding-bottom:60px;">
+    <a href="{{ url_for('my_scans') }}" class="btn btn-outline">← My Scans</a>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">+ New Scan</a>
+  </div>
+
+</div>
+{% endblock %}

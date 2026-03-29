@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Loading overlay — controlled by JS classList */
+  #scanLoadingOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8,12,18,0.92);
+    backdrop-filter: blur(14px);
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+  #scanLoadingOverlay.show { display: flex; }
+
+  /* Results section */
+  #results {
+    display: none;
+    position: relative;
+    z-index: 1;
+    padding: 0 0 60px;
+  }
+  #results.show {
+    display: block;
+    animation: fadeUp 0.4s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* Verdict cards */
+  .verdict-card { border-radius:14px; padding:36px 40px; margin-bottom:24px; }
+  .verdict-danger  { background:rgba(255,61,90,0.07);  border:1px solid rgba(255,61,90,0.3); }
+  .verdict-warning { background:rgba(255,184,0,0.07);  border:1px solid rgba(255,184,0,0.3); }
+  .verdict-caution { background:rgba(255,112,67,0.07); border:1px solid rgba(255,112,67,0.3); }
+  .verdict-safe    { background:rgba(0,230,118,0.06);  border:1px solid rgba(0,230,118,0.25); }
+
+  .verdict-badge { font-family:var(--mono); font-size:0.72rem; letter-spacing:2px; margin-bottom:20px; opacity:0.7; }
+  .verdict-body  { display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+  .verdict-text h2 { font-family:var(--mono); font-size:1.8rem; margin-bottom:10px; }
+  .verdict-rec { color:var(--text2); font-size:1rem; max-width:480px; line-height:1.7; }
+
+  .score-ring {
+    width:110px; height:110px; border-radius:50%;
+    border:3px solid var(--ring-color, var(--accent));
+    display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .score-num { font-family:var(--mono); font-size:2rem; font-weight:700; line-height:1; }
+  .score-lbl { font-family:var(--mono); font-size:0.58rem; letter-spacing:2px; color:var(--muted); margin-top:4px; }
+
+  .result-grid {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:12px; margin-bottom:24px;
+  }
+  .result-info-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:16px; display:flex; flex-direction:column; gap:6px;
+  }
+  .info-label { font-family:var(--mono); font-size:0.65rem; letter-spacing:2px; color:var(--muted); }
+  .info-value { font-size:0.9rem; font-weight:500; color:var(--text); word-break:break-all; }
+
+  .findings-block {
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:24px; margin-bottom:20px;
+  }
+  .findings-list { display:flex; flex-direction:column; gap:6px; margin-top:12px; }
+  .finding-row {
+    padding:10px 14px; background:rgba(255,184,0,0.05);
+    border:1px solid rgba(255,184,0,0.12); border-radius:8px;
+    font-size:0.87rem; color:var(--text2); line-height:1.6;
+  }
+
+  .result-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; }
+
+  /* Spin animation for loading rings */
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Loading Overlay -->
+<div id="scanLoadingOverlay">
+  <div style="position:relative;width:90px;height:90px;">
+    <div style="position:absolute;inset:0;border-radius:50%;border:3px solid #1e2d42;border-top-color:#00d4ff;animation:spin 0.9s linear infinite;"></div>
+    <div style="position:absolute;inset:12px;border-radius:50%;border:2px solid #1e2d42;border-bottom-color:#0085ff;animation:spin 1.3s linear infinite reverse;"></div>
+  </div>
+  <div style="font-family:'Space Mono',monospace;font-size:0.85rem;letter-spacing:3px;color:#00d4ff;">ANALYZING APK</div>
+  <div class="loading-sub" style="font-size:0.82rem;color:#6b82a0;">Running analysis engines…</div>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    STANDALONE MODEL + MOBSF DUAL ENGINE
+  </div>
+
+  <h1>Detect Fake &amp;<br/>Malicious APKs</h1>
+  <p>Upload any Android APK for deep static analysis — malware detection, permission auditing, repackaging checks, and optional MobSF comparison.</p>
+
+  <!-- Upload zone -->
+  <div class="upload-zone" id="uploadArea">
+    <div class="upload-icon-wrap">📱</div>
+    <h3>Drop your APK file here</h3>
+    <p>or click to browse &mdash; max 100&nbsp;MB</p>
+  </div>
+  <input type="file" id="fileInput" class="file-input" accept=".apk"/>
+
+  <div class="selected-file" id="selectedFile">
+    <span class="selected-file-icon">✔</span>
+    <span id="fileName"></span>
+  </div>
+
+  <div id="errorBox"></div>
+
+  {% if session.get('user_id') %}
+  <!-- Dual engine toggle -->
+  <div style="display:flex;align-items:center;gap:20px;margin-top:24px;flex-wrap:wrap;justify-content:center;">
+    <label style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px 20px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+      <div style="position:relative;width:44px;height:24px;flex-shrink:0;">
+        <input type="checkbox" id="modeToggle" style="opacity:0;width:0;height:0;position:absolute;">
+        <span id="toggleTrack" style="position:absolute;inset:0;background:var(--border2);border-radius:12px;transition:background 0.2s;cursor:pointer;" onclick="toggleMode()"></span>
+        <span id="toggleThumb" style="position:absolute;top:2px;left:2px;width:20px;height:20px;background:white;border-radius:50%;transition:transform 0.2s;pointer-events:none;"></span>
+      </div>
+      <div>
+        <div style="font-size:0.9rem;font-weight:500;" id="dualLabel">⚡ Also run MobSF</div>
+        <div style="font-size:0.78rem;color:var(--muted);">Compare both engines side-by-side</div>
+      </div>
+    </label>
+    <div style="font-family:'Space Mono',monospace;font-size:0.75rem;letter-spacing:1px;" id="mobsfIndicator">⏳ Checking MobSF…</div>
+  </div>
+  {% endif %}
+
+  <div class="scan-btn-wrap">
+    {% if session.get('user_id') %}
+      <button id="scanBtn">▶ RUN SECURITY SCAN</button>
+    {% else %}
+      <button id="scanBtn" style="opacity:1;pointer-events:all;" onclick="window.location='/login'">🔒 LOGIN TO SCAN</button>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Results (hidden until scan completes) -->
+<div id="results"></div>
+
+<!-- Engine cards + features -->
+<section class="features-section">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:32px;">
+      <span class="section-label">ANALYSIS ENGINES</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:680px;margin:0 auto;">
+        <div style="background:linear-gradient(135deg,rgba(0,212,255,0.08),rgba(0,133,255,0.08));border:1px solid rgba(0,212,255,0.25);border-radius:var(--radius);padding:24px;text-align:left;">
+          <div style="font-size:1.8rem;margin-bottom:12px;">🤖</div>
+          <div style="font-family:var(--mono);font-size:0.8rem;color:var(--accent);margin-bottom:8px;">APKSHIELD MODEL</div>
+          <p style="font-size:0.85rem;color:var(--text2);line-height:1.7;">Built-in pure-Python static analyzer. No external dependencies. Always available.</p>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:4px;">
+            <span style="font-size:0.78rem;color:var(--muted);">✔ Permission analysis</span>
+            <span style="font-size:0.78rem;color:var(--muted);">✔ Code pattern scanning</span>
+            <span style="font-size:0.78rem;color:var(--muted);">✔ Certificate analysis</span>
+            <span style="font-size:0.78rem;color:var(--muted);">✔ Repackaging detection</span>
+            <span style="font-size:0.78rem;color:var(--muted);">✔ Entropy / obfuscation</span>
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:left;">
+          <div style="font-size:1.8rem;margin-bottom:12px;">🔬</div>
+          <div style="font-family:var(--mono);font-size:0.8rem;color:var(--muted);margin-bottom:8px;">MOBSF ENGINE</div>
+          <p style="font-size:0.85rem;color:var(--muted);line-height:1.7;">Mobile Security Framework for cross-validation. Requires local MobSF instance.</p>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:4px;">
+            <span style="font-size:0.78rem;color:var(--muted);">✔ Deep static analysis</span>
+            <span style="font-size:0.78rem;color:var(--muted);">✔ Security score</span>
+            <span style="font-size:0.78rem;color:var(--muted);">✔ Cross-validation</span>
+            <span style="font-size:0.78rem;color:var(--muted);">⚠ Requires local MobSF</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card"><span class="feature-icon">🔬</span><h3>Deep Static Analysis</h3><p>Inspects DEX bytecode, manifest, and embedded resources for hidden threats.</p></div>
+      <div class="feature-card"><span class="feature-icon">🔐</span><h3>Permission Auditing</h3><p>Identifies dangerous permissions and known malware permission combinations.</p></div>
+      <div class="feature-card"><span class="feature-icon">🧬</span><h3>Repackaging Detection</h3><p>Catches cloned apps with malicious payloads — a hallmark of APK fraud.</p></div>
+      <div class="feature-card"><span class="feature-icon">⚖</span><h3>Dual Engine Comparison</h3><p>Run both engines and compare results side-by-side for higher confidence.</p></div>
+      <div class="feature-card"><span class="feature-icon">📊</span><h3>Risk Scoring</h3><p>Every APK gets a 0–100 risk score with a clear verdict.</p></div>
+      <div class="feature-card"><span class="feature-icon">🗃️</span><h3>Scan History</h3><p>All scans saved to your account for easy review and comparison.</p></div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let dualModeOn = false;
+function toggleMode() {
+  if (!mobsfAvailable) return;
+  dualModeOn = !dualModeOn;
+  document.getElementById('modeToggle').checked = dualModeOn;
+  document.getElementById('toggleTrack').style.background = dualModeOn ? 'var(--accent)' : 'var(--border2)';
+  document.getElementById('toggleThumb').style.transform   = dualModeOn ? 'translateX(20px)' : 'translateX(0)';
+}
+</script>
+{% endblock %}

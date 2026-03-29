@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Admin — Users{% endblock %}
+
+{% block content %}
+
+<div class="admin-header">⚙ ADMIN PANEL — RESTRICTED ACCESS</div>
+
+<div class="dashboard-layout">
+
+  <aside class="dash-sidebar">
+    <div class="dash-user-block">
+      <div class="dash-avatar" style="background:linear-gradient(135deg,#ff3d5a,#ff7043);">A</div>
+      <div class="dash-uname">Administrator</div>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="dash-nav-item">
+      <span class="dash-nav-icon">📊</span> Overview
+    </a>
+    <a href="{{ url_for('admin_users') }}" class="dash-nav-item active">
+      <span class="dash-nav-icon">👥</span> Users
+    </a>
+    <a href="{{ url_for('dashboard') }}" class="dash-nav-item">
+      <span class="dash-nav-icon">🔙</span> My Dashboard
+    </a>
+    <div class="dash-sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="dash-nav-item" style="color:var(--danger);">
+        <span class="dash-nav-icon">↩</span> Logout
+      </a>
+    </div>
+  </aside>
+
+  <div class="dash-main">
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">👥 User Management</div>
+        <div class="dash-sub">{{ users|length }} registered user{{ 's' if users|length != 1 else '' }}</div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:60px;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>USERNAME</th>
+            <th>EMAIL</th>
+            <th>ROLE</th>
+            <th>JOINED</th>
+            <th>SCANS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td class="mono" style="color:var(--muted);font-size:0.78rem;">#{{ u.id }}</td>
+            <td style="font-weight:500;">{{ u.username }}</td>
+            <td style="color:var(--muted);font-size:0.88rem;">{{ u.email }}</td>
+            <td>
+              {% if u.is_admin %}
+                <span class="badge badge-info">ADMIN</span>
+              {% else %}
+                <span class="badge" style="background:var(--surface2);border:1px solid var(--border);color:var(--muted);">USER</span>
+              {% endif %}
+            </td>
+            <td style="color:var(--muted);font-size:0.82rem;">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+            <td class="mono">{{ u.scans|length }}</td>
+            <td style="display:flex;gap:8px;align-items:center;">
+              <a href="{{ url_for('admin_user_details', user_id=u.id) }}" class="btn btn-outline btn-sm">View</a>
+              {% if not u.is_admin %}
+              <form id="del-{{ u.id }}" method="POST" action="{{ url_for('admin_delete_user', user_id=u.id) }}">
+                <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete('del-{{ u.id }}')">Delete</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

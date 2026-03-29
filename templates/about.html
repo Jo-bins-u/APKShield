@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="about-hero">
+  <div class="hero-badge" style="margin-bottom:28px;">
+    <span class="hero-badge-dot"></span>
+    CYBERSECURITY RESEARCH PROJECT
+  </div>
+  <h1>Built for Security<br/>Researchers</h1>
+  <p>APKShield is an automated Android APK analysis platform powered by the Mobile Security Framework (MobSF), providing deep static analysis to detect malware, repackaging, and suspicious behavior.</p>
+</section>
+
+<!-- Cards -->
+<div class="container">
+  <div class="about-grid">
+    <div class="about-card">
+      <span class="about-card-icon">🧠</span>
+      <h3>MobSF Engine</h3>
+      <p>Backed by the industry-standard Mobile Security Framework — an open-source, automated mobile app security testing framework capable of performing static and dynamic analysis.</p>
+    </div>
+    <div class="about-card">
+      <span class="about-card-icon">📊</span>
+      <h3>Risk Scoring</h3>
+      <p>Each APK receives a 0–100 risk score derived from security findings, dangerous permissions, code anomalies, and certificate data — giving you an instant, actionable verdict.</p>
+    </div>
+    <div class="about-card">
+      <span class="about-card-icon">🗃️</span>
+      <h3>Scan History</h3>
+      <p>All scans are persisted to your account. Review past results, compare findings across versions of the same app, and share reports with your team.</p>
+    </div>
+    <div class="about-card">
+      <span class="about-card-icon">🔒</span>
+      <h3>Private & Isolated</h3>
+      <p>APKs are processed in an isolated analysis environment and are only accessible via your authenticated account — your files and results stay private.</p>
+    </div>
+    <div class="about-card">
+      <span class="about-card-icon">⚡</span>
+      <h3>Fast Results</h3>
+      <p>Get a complete static analysis report in seconds. No manual setup, no waiting — upload, scan, done.</p>
+    </div>
+    <div class="about-card">
+      <span class="about-card-icon">🛠️</span>
+      <h3>Open & Extensible</h3>
+      <p>Built on Flask + SQLAlchemy + MobSF. The backend API is straightforward to extend with custom detection rules and integrations.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Risk table -->
+<div class="container">
+  <div class="risk-table-wrap">
+    <div class="risk-table-title">RISK SCORE REFERENCE</div>
+
+    <div class="risk-row">
+      <span class="risk-range mono" style="color:var(--success);">0 – 19</span>
+      <div class="risk-bar">
+        <div class="risk-bar-fill" style="width:19%;background:var(--success);"></div>
+      </div>
+      <span class="risk-lbl" style="color:var(--success);">✅ SAFE</span>
+    </div>
+    <div class="risk-row">
+      <span class="risk-range mono" style="color:#ff7043;">20 – 39</span>
+      <div class="risk-bar">
+        <div class="risk-bar-fill" style="width:39%;background:#ff7043;"></div>
+      </div>
+      <span class="risk-lbl" style="color:#ff7043;">🔶 POTENTIALLY RISKY</span>
+    </div>
+    <div class="risk-row">
+      <span class="risk-range mono" style="color:var(--warning);">40 – 69</span>
+      <div class="risk-bar">
+        <div class="risk-bar-fill" style="width:69%;background:var(--warning);"></div>
+      </div>
+      <span class="risk-lbl" style="color:var(--warning);">⚠️ SUSPICIOUS</span>
+    </div>
+    <div class="risk-row">
+      <span class="risk-range mono" style="color:var(--danger);">70 – 100</span>
+      <div class="risk-bar">
+        <div class="risk-bar-fill" style="width:100%;background:var(--danger);"></div>
+      </div>
+      <span class="risk-lbl" style="color:var(--danger);">🚨 FAKE / MALICIOUS</span>
+    </div>
+
+    <div style="text-align:center;margin-top:32px;">
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">Scan an APK Now →</a>
+      {% else %}
+        <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg">Get Started Free →</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}APKShield{% endblock %} — Android Security Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}"/>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- ── LOADING OVERLAY (scan) ── -->
+  <div id="scanLoadingOverlay">
+    <div class="loading-wrap">
+      <div class="scan-spinner"></div>
+      <div class="scan-spinner-inner"></div>
+    </div>
+    <div class="loading-label">ANALYZING APK</div>
+    <div class="loading-sub">Deep static analysis in progress…</div>
+  </div>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="{{ url_for('index') }}" class="logo">
+        <div class="logo-hex">🛡</div>
+        APKSHIELD
+      </a>
+
+      <div class="nav-links" id="navMenu">
+        <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('about') }}"  class="nav-link {% if request.endpoint == 'about' %}active{% endif %}">About</a>
+
+        {% if session.get('user_id') %}
+          {% if session.get('is_admin') %}
+            <!-- Admin navbar: no scan links -->
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if 'admin' in request.endpoint %}active{% endif %}">⚙ Admin Panel</a>
+            <a href="{{ url_for('admin_users') }}"     class="nav-link {% if request.endpoint == 'admin_users' %}active{% endif %}">👥 Users</a>
+          {% else %}
+            <!-- Regular user navbar -->
+            <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="{{ url_for('my_scans') }}"  class="nav-link {% if request.endpoint == 'my_scans' %}active{% endif %}">My Scans</a>
+          {% endif %}
+          <div class="nav-user">
+            <div class="nav-avatar">{{ session.get('username','?')[0].upper() }}</div>
+            <span class="nav-username">{{ session.get('username') }}</span>
+          </div>
+          <a href="{{ url_for('logout') }}" class="nav-btn">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}"  class="nav-btn {% if request.endpoint == 'login' %}nav-btn-primary{% endif %}">Login</a>
+          <a href="{{ url_for('signup') }}" class="nav-btn nav-btn-primary {% if request.endpoint == 'signup' %}nav-btn-primary{% endif %}">Sign Up</a>
+        {% endif %}
+      </div>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── FLASH MESSAGES ── -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">
+        <span class="flash-icon">
+          {% if category == 'success' %}✔{% elif category == 'danger' %}✖{% elif category == 'warning' %}⚠{% else %}ℹ{% endif %}
+        </span>
+        {{ message }}
+        <button class="flash-close">✕</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ── PAGE CONTENT ── -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer">
+    <span class="footer-text">© 2026 APKShield — Cybersecurity Research Project · Powered by MobSF</span>
+    <div class="footer-links">
+      <a href="#" class="footer-link">Privacy</a>
+      <a href="#" class="footer-link">Terms</a>
+      <a href="#" class="footer-link">Contact</a>
+      <a href="#" class="footer-link">API Docs</a>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

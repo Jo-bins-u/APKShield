@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <aside class="dash-sidebar">
+    <div class="dash-user-block">
+      <div class="dash-avatar">{{ user.username[0].upper() }}</div>
+      <div class="dash-uname">{{ user.username }}</div>
+      <div class="dash-email">{{ user.email }}</div>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="dash-nav-item active">
+      <span class="dash-nav-icon">📊</span> Dashboard
+    </a>
+    <a href="{{ url_for('index') }}" class="dash-nav-item">
+      <span class="dash-nav-icon">🔍</span> New Scan
+    </a>
+    <a href="{{ url_for('my_scans') }}" class="dash-nav-item">
+      <span class="dash-nav-icon">📋</span> All Scans
+    </a>
+    {% if session.get('is_admin') %}
+    <a href="{{ url_for('admin_dashboard') }}" class="dash-nav-item">
+      <span class="dash-nav-icon">⚙</span> Admin Panel
+    </a>
+    {% endif %}
+
+    <div class="dash-sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="dash-nav-item" style="color:var(--danger);">
+        <span class="dash-nav-icon">↩</span> Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="dash-main">
+
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">👋 Hey, {{ user.username }}</div>
+        <div class="dash-sub">Here's your security analysis overview</div>
+      </div>
+      <a href="{{ url_for('index') }}" class="btn btn-primary">+ New Scan</a>
+    </div>
+
+    <!-- Stats — counts passed directly from route -->
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-box-icon">📦</div>
+        <div class="stat-box-num">{{ total_scans }}</div>
+        <div class="stat-box-lbl">Total Scans</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-icon">🚨</div>
+        <div class="stat-box-num" style="color:var(--danger);">{{ malicious_count }}</div>
+        <div class="stat-box-lbl">Malicious Found</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-icon">✅</div>
+        <div class="stat-box-num" style="color:var(--success);">{{ safe_count }}</div>
+        <div class="stat-box-lbl">Clean APKs</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-icon">⚠️</div>
+        <div class="stat-box-num" style="color:var(--warning);">{{ suspicious_count }}</div>
+        <div class="stat-box-lbl">Suspicious</div>
+      </div>
+    </div>
+
+    <!-- Recent scans table -->
+    <div class="recent-title">RECENT SCANS</div>
+
+    {% if recent_scans %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>FILENAME</th>
+            <th>APP NAME</th>
+            <th>VERDICT</th>
+            <th>RISK</th>
+            <th>DATE</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for scan in recent_scans %}
+          {% set v = scan.model_verdict or scan.verdict or '' %}
+          <tr>
+            <td class="mono" style="color:var(--muted);font-size:0.78rem;">#{{ scan.id }}</td>
+            <td class="mono" style="font-size:0.82rem;">{{ scan.filename }}</td>
+            <td>{{ scan.app_name or '—' }}</td>
+            <td>
+              {% if 'MALICIOUS' in v or 'FAKE' in v %}
+                <span class="badge badge-danger">{{ v }}</span>
+              {% elif 'SUSPICIOUS' in v %}
+                <span class="badge badge-warning">{{ v }}</span>
+              {% elif 'RISKY' in v %}
+                <span class="badge badge-caution">{{ v }}</span>
+              {% else %}
+                <span class="badge badge-success">{{ v or 'SAFE' }}</span>
+              {% endif %}
+            </td>
+            <td class="mono">{{ scan.model_risk_score or scan.risk_score or '—' }}</td>
+            <td style="color:var(--muted);font-size:0.82rem;">{{ scan.scan_date.strftime('%Y-%m-%d') }}</td>
+            <td>
+              <a href="{{ url_for('scan_details', scan_id=scan.id) }}" class="btn btn-outline btn-sm">View</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:16px;">
+      <a href="{{ url_for('my_scans') }}" class="btn btn-outline btn-sm">View all scans →</a>
+    </div>
+
+    {% else %}
+    <div class="empty-state" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);">
+      <div class="empty-icon">🔍</div>
+      <p>No scans yet. <a href="{{ url_for('index') }}">Upload your first APK →</a></p>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
