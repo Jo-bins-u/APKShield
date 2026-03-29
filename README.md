@@ -1,298 +1,275 @@
-# APKShield - Multi-Page Security Scanner
+# 🚀 APKShield — Advanced Android APK Security Analyzer
 
-A comprehensive multi-page web application for detecting fake, malicious, and repackaged Android APK files using Mobile Security Framework (MobSF).
+APKShield is a **full-stack cybersecurity web application** designed to detect **fake, malicious, and repackaged Android APK files** using a **hybrid analysis approach**.
 
-## 🌐 Pages Overview
+It combines a **custom-built static analysis engine** with **MobSF (Mobile Security Framework)** to deliver **accurate, explainable, and production-ready security insights**.
 
-### 1. **Dashboard (Home)** - `/`
-- Main scanning interface with drag-and-drop upload
-- Real-time scan results and risk assessment
-- "How It Works" section
-- Statistics showcase
-- Complete APK analysis workflow
+---
 
-### 2. **Details** - `/details`
-- Comprehensive explanation of detection methods
-- Risk scoring breakdown
-- Technology stack information
-- Security analysis features
-- Detection criteria and thresholds
+## 🧠 Key Highlights
 
-### 3. **About Us** - `/about`
-- Mission and vision statement
-- Core values and principles
-- Project timeline and journey
-- Impact statistics
-- Research & development focus
+* 🔍 **Hybrid Analysis Engine**
+  Combines:
 
-### 4. **Login/Signup** - `/login`
-- User authentication interface
-- Tab-based login/signup forms
-- Social login options (Google, GitHub)
-- Account benefits showcase
-- Responsive form validation
+  * Custom Python-based APK analyzer
+  * MobSF (industry-standard tool)
 
-## ✨ Key Features
+* ⚖️ **Dual Scan Mode**
 
-### Professional Multi-Page Design
-- **Consistent Navigation**: Sticky navbar across all pages with active state indicators
-- **Responsive Layout**: Mobile-friendly design that works on all devices
-- **Smooth Transitions**: Page animations and hover effects
-- **Modern UI**: Clean, gradient-based color scheme with professional styling
+  * Run **Model Only** or **Model + MobSF**
+  * Compare results for better accuracy
 
-### Enhanced Scanner Features
-- **Drag & Drop Upload**: Easy APK file upload
-- **Real-time Progress**: Loading indicators during scan
-- **Detailed Reports**: Comprehensive security analysis results
-- **Risk Scoring**: Clear 0-100 risk assessment
-- **Security Findings**: Itemized threat detection
-- **Permission Analysis**: Detailed permission breakdown
+* 📊 **Risk Scoring System (0–100)**
 
-### User Experience
-- **Smooth Scrolling**: Auto-scroll to results
-- **Error Handling**: Clear error messages
-- **Mobile Menu**: Hamburger menu for mobile devices
-- **Fast Navigation**: Quick access to all pages
-- **Visual Feedback**: Interactive elements with hover states
+  * 0–19 → SAFE
+  * 20–39 → POTENTIALLY RISKY
+  * 40–69 → SUSPICIOUS
+  * 70–100 → MALICIOUS
+
+* 🔐 **Deep Security Analysis**
+
+  * Permission risk detection
+  * Malware pattern scanning
+  * Certificate validation
+  * Code obfuscation detection
+  * Dynamic code loading detection
+
+* 👤 **Authentication System**
+
+  * User login/signup
+  * Secure password hashing
+  * Session-based authentication
+
+* 🗂️ **Scan History Tracking**
+
+  * Stores previous scans
+  * Tracks risk scores & findings
+  * User-specific scan logs
+
+* 🛠️ **Admin Controls**
+
+  * Restricted access for admins
+  * Platform management features
+
+---
+
+## 🌐 Application Pages
+
+| Page       | Description                          |
+| ---------- | ------------------------------------ |
+| `/`        | Dashboard with APK upload & scanning |
+| `/details` | Detection methodology & scoring      |
+| `/about`   | Project overview & mission           |
+| `/login`   | User authentication system           |
+
+---
+
+## 🏗️ Tech Stack
+
+**Backend**
+
+* Python (Flask)
+* SQLite (Database)
+* SQLAlchemy ORM
+
+**Security & Analysis**
+
+* Custom Static Analysis Engine
+* MobSF Integration
+
+**Frontend**
+
+* HTML, CSS, JavaScript
+
+**DevOps**
+
+* Docker
+* Docker Compose
+
+---
 
 ## 📁 Project Structure
 
 ```
 apkshield/
-├── app.py                      # Flask application with routes
-├── config.py                   # Configuration settings
-├── requirements.txt            # Python dependencies
-├── templates/                  # HTML templates
-│   ├── index.html             # Dashboard/Scanner page
-│   ├── details.html           # Detection details page
-│   ├── about.html             # About us page
-│   └── login.html             # Login/Signup page
-├── static/                    # Static assets
-│   ├── css/
-│   │   └── style.css         # Global styles
-│   ├── js/
-│   │   └── main.js           # Scanner & navigation JS
-│   └── img/                  # Images (optional)
-├── uploads/                   # Temporary APK uploads
-└── README.md                  # This file
+│
+├── app.py
+├── apk_analyzer.py
+├── config.py
+├── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
+├── test_scanner.py
+│
+├── templates/
+├── static/
+├── uploads/
+│
+└── README.md
 ```
 
-## 🚀 Quick Start
+---
 
-### Prerequisites
-- Python 3.8+
-- Docker (for MobSF)
-- Modern web browser
+## ⚙️ Setup Instructions
 
-### Installation
+### 🔹 Option 1: Local Setup
 
-1. **Start MobSF**
+#### 1. Clone Repository
+
 ```bash
-docker run -it --rm -p 8000:8000 opensecurity/mobile-security-framework-mobsf:latest
+git clone https://github.com/your-username/apkshield.git
+cd apkshield
 ```
 
-2. **Get MobSF API Key**
-- Open http://127.0.0.1:8000
-- Navigate to API Docs
-- Copy your API key
-- Update `API_KEY` in `app.py`
+#### 2. Install Dependencies
 
-3. **Install Dependencies**
 ```bash
 pip install -r requirements.txt
 ```
 
-4. **Run the Application**
+#### 3. Set Environment Variable
+
+```bash
+export MOBSF_API_KEY=your_api_key_here
+```
+
+#### 4. Start MobSF
+
+```bash
+docker run -it --rm -p 8000:8000 opensecurity/mobile-security-framework-mobsf:latest
+```
+
+#### 5. Run Application
+
 ```bash
 python app.py
 ```
 
-5. **Access the Application**
-- Open http://127.0.0.1:5000 in your browser
-- Navigate between pages using the top navigation
+#### 6. Open in Browser
 
-## 📖 Usage Guide
-
-### Scanning an APK
-
-1. **Navigate to Dashboard** (home page)
-2. **Upload APK** by:
-   - Dragging and dropping into the upload area
-   - Clicking to browse and select file
-3. **Click "Scan APK"** button
-4. **Wait for analysis** (typically 1-5 minutes)
-5. **Review results**:
-   - Risk score (0-100)
-   - Verdict (SAFE, RISKY, SUSPICIOUS, MALICIOUS)
-   - Security findings
-   - APK details
-   - Dangerous permissions
-
-### Understanding Results
-
-**Risk Scores:**
-- **0-19**: SAFE - No significant threats
-- **20-39**: POTENTIALLY RISKY - Review before installing
-- **40-69**: SUSPICIOUS - Multiple red flags
-- **70-100**: FAKE/MALICIOUS - Do not install
-
-### Exploring Features
-
-- **Details Page**: Learn about detection methods and technology
-- **About Page**: Understand the project mission and values
-- **Login Page**: Create account for additional features (demo)
-
-## 🎨 Customization
-
-### Changing Colors
-
-Edit `static/css/style.css`:
-
-```css
-:root {
-    --primary-color: #2196f3;    /* Main blue */
-    --secondary-color: #1976d2;  /* Dark blue */
-    --accent-color: #03a9f4;     /* Light blue */
-    --danger-color: #f44336;     /* Red */
-    --warning-color: #ff9800;    /* Orange */
-    --success-color: #4caf50;    /* Green */
-}
 ```
-
-### Adding New Pages
-
-1. Create HTML file in `templates/`
-2. Add route in `app.py`:
-```python
-@app.route("/newpage")
-def newpage():
-    return render_template("newpage.html")
+http://127.0.0.1:5000
 ```
-3. Add navigation link in all templates
-
-### Modifying Detection Logic
-
-Edit the `analyze_apk()` function in `app.py` to:
-- Add new detection rules
-- Adjust risk scores
-- Customize verdicts
-
-## 🔧 Configuration
-
-### MobSF Settings
-```python
-MOBSF_URL = "http://127.0.0.1:8000/api/v1"
-API_KEY = "your-api-key-here"
-```
-
-### Flask Settings
-```python
-FLASK_HOST = "0.0.0.0"
-FLASK_PORT = 5000
-FLASK_DEBUG = True
-MAX_UPLOAD_SIZE_MB = 100
-```
-
-## 📱 Mobile Responsiveness
-
-The application is fully responsive:
-- **Desktop**: Full navigation menu, multi-column layouts
-- **Tablet**: Adaptive grid layouts
-- **Mobile**: Hamburger menu, single-column layouts, touch-friendly
-
-Test on different devices by resizing your browser or using device emulation.
-
-## 🔒 Security Features
-
-- **File Type Validation**: Only .apk files accepted
-- **Size Limits**: 100MB maximum file size
-- **Secure Upload**: Temporary file handling
-- **API Authentication**: MobSF API key required
-- **Error Handling**: Graceful error messages
-
-## 🐛 Troubleshooting
-
-### "Cannot connect to MobSF"
-**Solution**: Ensure MobSF Docker container is running
-```bash
-docker ps | grep mobsf
-```
-
-### Navigation not working
-**Solution**: Check browser console for JavaScript errors. Ensure `main.js` is loaded.
-
-### Styles not loading
-**Solution**: Verify Flask is serving static files correctly. Check browser network tab.
-
-### Mobile menu not toggling
-**Solution**: Ensure JavaScript is enabled and `menuToggle` element exists.
-
-## 🎯 Future Enhancements
-
-- [ ] User authentication backend
-- [ ] Scan history dashboard
-- [ ] API documentation page
-- [ ] Dark mode toggle
-- [ ] Multi-language support
-- [ ] Batch scanning
-- [ ] Export reports (PDF)
-- [ ] Email notifications
-- [ ] Real-time threat feed
-
-## 📊 Page-Specific Features
-
-### Dashboard
-- Live scanning interface
-- Animated statistics
-- Responsive upload area
-- Detailed results display
-
-### Details
-- 8 detection methods explained
-- Risk scoring breakdown
-- Technology stack showcase
-- Interactive cards with hover effects
-
-### About
-- Timeline with milestones
-- Core values grid
-- Impact statistics
-- Mission statement
-
-### Login
-- Tab-based authentication
-- Form validation
-- Social login options
-- Benefits showcase
-
-## 🤝 Contributing
-
-Contributions welcome! Areas for improvement:
-- Additional page designs
-- Enhanced animations
-- More detection rules
-- Backend authentication
-- Database integration
-
-## 📄 License
-
-Educational and research purposes only. See LICENSE file.
-
-## 🔗 Resources
-
-- [MobSF Documentation](https://github.com/MobSF/Mobile-Security-Framework-MobSF)
-- [Flask Documentation](https://flask.palletsprojects.com/)
-- [CSS Grid Guide](https://css-tricks.com/snippets/css/complete-guide-grid/)
-
-## 📧 Support
-
-For questions or issues:
-- Check the troubleshooting section
-- Review the DOCUMENTATION.md file
-- Submit issues on GitHub
 
 ---
 
-**Built with ❤️ for Cybersecurity Research**
+### 🔹 Option 2: Docker Setup (Recommended)
 
-*APKShield - Your first line of defense against fake Android applications*
+```bash
+docker-compose up --build
+```
+
+---
+
+## 📖 How It Works
+
+1. Upload an APK file
+2. APKShield performs:
+
+   * Manifest analysis
+   * Permission inspection
+   * Code pattern scanning
+   * Certificate verification
+3. (Optional) MobSF scan is triggered
+4. Results are:
+
+   * Compared
+   * Scored
+   * Stored in database
+5. User receives:
+
+   * Risk score
+   * Verdict
+   * Detailed findings
+
+---
+
+## 📊 Example Output
+
+```
+Risk Score: 72/100
+Verdict: FAKE/MALICIOUS
+
+Findings:
+- Dangerous permissions detected
+- SMS access + Internet (data exfiltration risk)
+- Dynamic code loading detected
+- Suspicious network endpoints
+```
+
+---
+
+## 🔒 Security Features
+
+* File type validation (.apk only)
+* Upload size limits
+* Secure password hashing
+* API key protection via environment variables
+* Safe file handling
+
+---
+
+## 🧪 Testing
+
+Run test script:
+
+```bash
+python test_scanner.py sample.apk
+```
+
+---
+
+## 📸 Screenshots
+
+> Add your screenshots here for better presentation
+
+```
+screenshots/
+├── home.png
+├── scan-result.png
+├── dashboard.png
+```
+
+---
+
+## 🚀 Future Enhancements
+
+* [ ] Machine Learning-based malware classification
+* [ ] Cloud deployment (AWS / GCP)
+* [ ] Real-time threat intelligence integration
+* [ ] REST API for external usage
+* [ ] PDF report generation
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome!
+Feel free to fork the repo and submit pull requests.
+
+---
+
+## 📄 License
+
+For educational and research purposes only.
+
+---
+
+## 👨‍💻 Author
+
+**Joyal Binsu**
+BTech CSE (AI & ML)
+
+---
+
+## ⭐ Final Note
+
+APKShield is built as a **real-world cybersecurity solution**, combining:
+
+* Software Engineering
+* Cybersecurity
+* System Design
+
+If you found this useful, consider giving it a ⭐ on GitHub!
+
+---
